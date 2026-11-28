@@ -840,7 +840,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.82;cursor:default;back
 
 <header>
   <button class="btn nav-toggle" id="btnNavToggle" title="打开菜单" aria-label="打开菜单">☰</button>
-  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.1</span></div>
+  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.2</span></div>
   <div class="fileinfo" id="fileinfo">还没有打开存档</div>
   <div class="hdr-actions">
     <button class="btn" id="btnRevert" disabled style="display:none">还原</button>
@@ -2403,7 +2403,7 @@ function paneMoney(){
   const officialCT = Number(S.officialCreateTime) || 0;
   return '<div class="wrap">' +
     '<div class="page-h"><h1>货币 / 身份</h1><span class="sub">查看版 · 只开放三项操作</span></div>' +
-    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.1 · 只读查看版</span></div>' +
+    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.2 · 只读查看版</span></div>' +
     '<div class="fold-body"><p>这个版本只开放三项操作：</p>' +
     '<ol><li><b>查看存档</b>：点左侧分类切换页面，浏览存档里的全部内容；左侧「时间同步 / 年报」可看年报各项与预览（同行天数按官服注册日起的自然天数显示）。</li>' +
     '<li><b>修改注册时间</b>：本页「注册时间」卡片，或左侧「时间同步 / 年报」，也可从原始数据导入官服时间并同步。</li>' +
@@ -8209,32 +8209,55 @@ else {
 (function(){
   var ALLOW_KIND={'official-create':1,'create-time':1,'fur-craft':1,'fur-work':1};
   var ALLOW_ID={'f_regdate':1,'regRawFiles':1,'regRawFilesHome':1,'furPickCraft':1};
-  var ALLOW_ACT={'reg-sync':1,'reg-import':1,'time-back':1};
-  var pane=document.getElementById('pane');
+  /* 允许的动作：官服时间同步/导入、时间页返回，以及纯浏览的 tab 切换、关闭抽屉 */
+  var ALLOW_ACT={'reg-sync':1,'reg-import':1,'time-back':1,
+                 'ency-tab':1,'task-tab':1,'photo-edit-close':1};
+
+  /* 所有会写存档的点击入口（捕获阶段统一拦下，先于编辑器自身监听） */
+  var WRITE_SEL=[
+    '[data-act]','[data-add]','[data-set]','[data-bulk]','[data-k]',
+    '[data-additem]','[data-addbulk]','[data-del]','[data-ndel]',
+    '[data-mailadd]','[data-maildel]','[data-mailitems]',
+    '[data-deco-add]','[data-deco-put]','[data-deco-del]','[data-deco-num]',
+    '[data-tbbase]','[data-tblayer]','[data-tbrep]','[data-tbldel]','[data-tbdel]',
+    '[data-tbcopy]','[data-tbshow]','[data-tbladd]',
+    '[data-touch]','[data-touchcur]','[data-touchbulk]',
+    '[data-moment]','[data-momentbulk]','[data-pv]',
+    '[data-slot]','[data-gift]','[data-sname]','[data-yardlist]','[data-seed]',
+    '[data-vase]','[data-vasestage]','[data-ptbag]','[data-sid]','[data-nid]',
+    '[data-addpic]','.sdel',
+    '#tbAdd','#tbRandom','#tbClear','#stFill','#ntAdd',
+    '#mailNew','#mailReseq','#mailAddNotices','#mailAddAll'
+  ].join(',');
+
   function lock(root){
     if(!root)return;
     var els=root.querySelectorAll('input,select,textarea');
     for(var i=0;i<els.length;i++){
       var el=els[i];
+      /* file 输入（导入存档/官服原始数据）、白名单 id、白名单 kind 放行 */
       if(el.type==='file'||ALLOW_ID[el.id]||(el.dataset&&ALLOW_KIND[el.dataset.kind]))continue;
       el.disabled=true;
     }
   }
-  if(pane){
-    lock(pane);
-    if(window.MutationObserver){new MutationObserver(function(){lock(pane)}).observe(pane,{childList:true,subtree:true});}
-    document.addEventListener('DOMContentLoaded',function(){lock(pane)});
+  /* 全局锁定：覆盖 #pane 之外的相册抽屉、贺卡编辑等弹窗 */
+  lock(document.body);
+  if(window.MutationObserver){
+    new MutationObserver(function(){lock(document.body)}).observe(document.body,{childList:true,subtree:true});
   }
+  document.addEventListener('DOMContentLoaded',function(){lock(document.body)});
+
   document.addEventListener('click',function(e){
-    var p=document.getElementById('pane');
-    if(!p||!p.contains(e.target))return;
-    var el=e.target.closest('[data-act],[data-regtoday],[data-regclear],[data-k]');
+    var el=e.target.closest?e.target.closest(WRITE_SEL):null;
     if(!el)return;
-    if(el.dataset.act&&ALLOW_ACT[el.dataset.act])return;
-    if(el.hasAttribute('data-regtoday')||el.hasAttribute('data-regclear'))return;
-    if(el.dataset.k&&ALLOW_KIND[el.dataset.k])return;
+    if(el.dataset){
+      if(el.dataset.act&&ALLOW_ACT[el.dataset.act])return;
+      if(el.hasAttribute('data-regtoday')||el.hasAttribute('data-regclear'))return;
+      if(el.dataset.k&&ALLOW_KIND[el.dataset.k])return;
+    }
+    if(el.id&&ALLOW_ID[el.id])return;
     e.stopImmediatePropagation();e.preventDefault();
-    if(typeof toast==='function')toast('查看版仅支持查看存档与指定的时间修改');
+    if(typeof toast==='function')toast('查看版只读：不能修改货币、道具或存档内容');
   },true);
 })();
 </script>
