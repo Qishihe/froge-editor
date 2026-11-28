@@ -841,12 +841,12 @@ input:disabled,select:disabled,textarea:disabled{opacity:.82;cursor:default;back
 
 <header>
   <button class="btn nav-toggle" id="btnNavToggle" title="打开菜单" aria-label="打开菜单">☰</button>
-  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.3</span></div>
+  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.4</span></div>
   <div class="fileinfo" id="fileinfo">还没有打开存档</div>
   <div class="hdr-actions">
     <button class="btn" id="btnRevert" disabled style="display:none">还原</button>
     <button class="btn" id="btnOpen">打开存档</button>
-    <button class="btn" id="btnMerge" disabled style="display:none">合并存档</button>
+    <button class="btn" id="btnMerge" disabled title="把另一份存档的收集/记录并进当前存档（其余字段仍只读）">合并存档</button>
     <button class="btn" id="btnPartExport" disabled style="display:none">部分导出</button>
     <button class="btn" id="btnPartMerge" disabled style="display:none">部分合并</button>
     <button class="btn primary" id="btnSave" disabled>保存修改</button>
@@ -2403,15 +2403,16 @@ function paneMoney(){
   const regSec = Number(S.createTime) || 0;
   const officialCT = Number(S.officialCreateTime) || 0;
   return '<div class="wrap">' +
-    '<div class="page-h"><h1>货币 / 身份</h1><span class="sub">严格只读 · 仅供查看</span></div>' +
-    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.3 · 严格只读版</span></div>' +
-    '<div class="fold-body"><p class="ro-notice"><b>这是一个严格只读的查看器。</b>存档内容一律不可修改：货币、道具、收藏、贺卡、邮件、故事等所有字段都锁定，点「+1千」「添加」等按钮会提示只读。仅下面三项时间例外。</p>' +
-    '<p>只开放三项操作：</p>' +
+    '<div class="page-h"><h1>货币 / 身份</h1><span class="sub">只读查看 · 支持合并存档</span></div>' +
+    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.4 · 只读查看 + 合并</span></div>' +
+    '<div class="fold-body"><p class="ro-notice"><b>这是一个只读查看器，但保留「合并存档」功能。</b>单个字段一律不可手动修改：货币、道具、收藏、贺卡、邮件、故事等全部锁定，点「+1千」「添加」等按钮会提示只读。例外只有两处：下面的时间修改，以及顶部的「合并存档」。</p>' +
+    '<p>开放的操作：</p>' +
     '<ol><li><b>查看存档</b>：点左侧分类切换页面，浏览存档里的全部内容；左侧「时间同步 / 年报」可看年报各项与预览（同行天数按官服注册日起的自然天数显示）。</li>' +
+    '<li><b>合并存档</b>：点顶部「合并存档」选择另一份存档，预览后确认，即可把其中的收集/记录并进当前存档（同一 id 取更完整版本，货币/道具只增不减）。合并后可点「保存修改」导出。</li>' +
     '<li><b>修改注册时间</b>：本页「注册时间」卡片，或左侧「时间同步 / 年报」，也可从原始数据导入官服时间并同步。</li>' +
     '<li><b>修改家具工坊时间</b>：左侧「时间记录 → 家具工坊」，可改开工、预计完工与上次完工。</li></ol>' +
-    '<p>用法：① 点顶部「打开存档」选择游戏导出的存档 → ② 点左侧分类查看 → ③ 改完点顶部「保存修改」导出 → ④ 在游戏「帮助 → 导入存档」里选导出的文件。</p>' +
-    '<p>除上述三项时间外，其余字段均不可编辑，避免误改导致存档异常。所有操作都在本机浏览器完成，文件不会上传到任何服务器。</p></div></div>' +
+    '<p>用法：① 点顶部「打开存档」选择游戏导出的存档 → ② 点左侧分类查看 / 顶部「合并存档」合并另一份 → ③ 改完点顶部「保存修改」导出 → ④ 在游戏「帮助 → 导入存档」里选导出的文件。</p>' +
+    '<p>除上述操作外，其余字段均不可编辑，避免误改导致存档异常。所有操作都在本机浏览器完成，文件不会上传到任何服务器。</p></div></div>' +
     '<p class="page-desc">三叶草是主货币，船票用于抽奖。数值上限 999,999,999（再大会超出游戏的安全整数运算区间）。</p>' +
 
     '<div class="card">' +
