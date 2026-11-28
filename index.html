@@ -841,7 +841,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.82;cursor:default;back
 
 <header>
   <button class="btn nav-toggle" id="btnNavToggle" title="打开菜单" aria-label="打开菜单">☰</button>
-  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.4</span></div>
+  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v1.5</span></div>
   <div class="fileinfo" id="fileinfo">还没有打开存档</div>
   <div class="hdr-actions">
     <button class="btn" id="btnRevert" disabled style="display:none">还原</button>
@@ -2404,13 +2404,14 @@ function paneMoney(){
   const officialCT = Number(S.officialCreateTime) || 0;
   return '<div class="wrap">' +
     '<div class="page-h"><h1>货币 / 身份</h1><span class="sub">只读查看 · 支持合并存档</span></div>' +
-    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.4 · 只读查看 + 合并</span></div>' +
-    '<div class="fold-body"><p class="ro-notice"><b>这是一个只读查看器，但保留「合并存档」功能。</b>单个字段一律不可手动修改：货币、道具、收藏、贺卡、邮件、故事等全部锁定，点「+1千」「添加」等按钮会提示只读。例外只有两处：下面的时间修改，以及顶部的「合并存档」。</p>' +
+    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v1.5 · 只读查看 + 合并 + 存档修复</span></div>' +
+    '<div class="fold-body"><p class="ro-notice"><b>这是一个只读查看器，保留「合并存档」与「存档 bug 修复」功能。</b>单个字段一律不可手动修改：货币、道具、收藏、贺卡、邮件、故事等全部锁定，点「+1千」「添加」等按钮会提示只读。例外只有三类：下面的时间修改、顶部的「合并存档」，以及「修复称号时间 / 修复空白页 / 修复发信游标」这几个修复按钮。</p>' +
     '<p>开放的操作：</p>' +
     '<ol><li><b>查看存档</b>：点左侧分类切换页面，浏览存档里的全部内容；左侧「时间同步 / 年报」可看年报各项与预览（同行天数按官服注册日起的自然天数显示）。</li>' +
     '<li><b>合并存档</b>：点顶部「合并存档」选择另一份存档，预览后确认，即可把其中的收集/记录并进当前存档（同一 id 取更完整版本，货币/道具只增不减）。合并后可点「保存修改」导出。</li>' +
     '<li><b>修改注册时间</b>：本页「注册时间」卡片，或左侧「时间同步 / 年报」，也可从原始数据导入官服时间并同步。</li>' +
-    '<li><b>修改家具工坊时间</b>：左侧「时间记录 → 家具工坊」，可改开工、预计完工与上次完工。</li></ol>' +
+    '<li><b>修改家具工坊时间</b>：左侧「时间记录 → 家具工坊」，可改开工、预计完工与上次完工。</li>' +
+    '<li><b>修复存档 bug</b>：成就页「补齐/修复时间」修称号时间导致读档失败；动态相册页「修复空白页」修游戏里看不到图；邮件页「修复发信游标」修新邮件撞号。这三个只修坏数据，不增加收藏/道具。</li></ol>' +
     '<p>用法：① 点顶部「打开存档」选择游戏导出的存档 → ② 点左侧分类查看 / 顶部「合并存档」合并另一份 → ③ 改完点顶部「保存修改」导出 → ④ 在游戏「帮助 → 导入存档」里选导出的文件。</p>' +
     '<p>除上述操作外，其余字段均不可编辑，避免误改导致存档异常。所有操作都在本机浏览器完成，文件不会上传到任何服务器。</p></div></div>' +
     '<p class="page-desc">三叶草是主货币，船票用于抽奖。数值上限 999,999,999（再大会超出游戏的安全整数运算区间）。</p>' +
@@ -8211,10 +8212,13 @@ else {
 <script>
 (function(){
   var ALLOW_KIND={'official-create':1,'create-time':1,'fur-craft':1,'fur-work':1};
-  var ALLOW_ID={'f_regdate':1,'regRawFiles':1,'regRawFilesHome':1,'furPickCraft':1};
-  /* 允许的动作：官服时间同步/导入、时间页返回，以及纯浏览的 tab 切换、关闭抽屉 */
+  var ALLOW_ID={'f_regdate':1,'regRawFiles':1,'regRawFilesHome':1,'furPickCraft':1,
+                /* v1.5：修存档 bug 的按钮，只修坏数据不增加收集/数值 */
+                'mailReseq':1};
+  /* 允许的动作：官服时间同步/导入、时间页返回，纯浏览 tab，以及修存档 bug 的按钮 */
   var ALLOW_ACT={'reg-sync':1,'reg-import':1,'time-back':1,
-                 'ency-tab':1,'task-tab':1,'photo-edit-close':1};
+                 'ency-tab':1,'task-tab':1,'photo-edit-close':1,
+                 'ach-fix':1,'ap-fix':1};
 
   /* 所有会写存档的点击入口（捕获阶段统一拦下，先于编辑器自身监听） */
   var WRITE_SEL=[
@@ -8229,7 +8233,8 @@ else {
     '[data-slot]','[data-gift]','[data-sname]','[data-yardlist]','[data-seed]',
     '[data-vase]','[data-vasestage]','[data-ptbag]','[data-sid]','[data-nid]',
     '[data-addpic]','.sdel',
-    '#tbAdd','#tbRandom','#tbClear','#stFill','#ntAdd',
+    '#tbAdd','#tbRandom','#tbClear','#stFill','#stAdd','#ntAdd',
+    '#ptBookAdd','#ptBookDel',
     '#mailNew','#mailReseq','#mailAddNotices','#mailAddAll'
   ].join(',');
 
