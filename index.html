@@ -841,7 +841,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.82;cursor:default;back
 
 <header>
   <button class="btn nav-toggle" id="btnNavToggle" title="打开菜单" aria-label="打开菜单">☰</button>
-  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v2.0</span></div>
+  <div class="brand"><span class="dot"></span>旅行青蛙 <small>存档查看器</small><span class="app-ver" id="appVer" title="版本">v2.1</span></div>
   <div class="fileinfo" id="fileinfo">还没有打开存档</div>
   <div class="hdr-actions">
     <button class="btn" id="btnRevert" disabled style="display:none">还原</button>
@@ -2424,7 +2424,7 @@ function paneMoney(){
   const officialCT = Number(S.officialCreateTime) || 0;
   return '<div class="wrap">' +
     '<div class="page-h"><h1>货币 / 身份</h1><span class="sub">只读查看 · 支持合并存档</span></div>' +
-    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v2.0 · 只读查看 + 合并 + 双格式导出</span></div>' +
+    '<div class="card view-guide"><div class="card-h"><h2>使用说明</h2><span class="hint">v2.1 · 只读查看 + 合并 + 双格式导出</span></div>' +
     '<div class="fold-body"><p class="ro-notice"><b>这是一个只读查看器，保留「合并存档」与「存档 bug 修复」功能。</b>单个字段一律不可手动修改：货币、道具、收藏、贺卡、邮件、故事等全部锁定，点「+1千」「添加」等按钮会提示只读。例外只有三类：下面的时间修改、顶部的「合并存档」，以及「修复称号时间 / 修复空白页 / 修复发信游标」这几个修复按钮（这四类修复在导出时也会自动执行）。</p>' +
     '<p>开放的操作：</p>' +
     '<ol><li><b>查看存档</b>：点左侧分类切换页面，浏览存档里的全部内容；左侧「时间同步 / 年报」可看年报各项与预览（同行天数按官服注册日起的自然天数显示）。</li>' +
@@ -2432,7 +2432,7 @@ function paneMoney(){
     '<li><b>修改注册时间</b>：本页「注册时间」卡片，或左侧「时间同步 / 年报」，也可从原始数据导入官服时间并同步。</li>' +
     '<li><b>修改家具工坊时间</b>：左侧「时间记录 → 家具工坊」，可改开工、预计完工与上次完工。</li>' +
     '<li><b>修复存档 bug（导出时自动）</b>：导出时会自动补齐聚会图纸、称号时间、相册空白页、发信游标这四类坏数据，不用手动点按钮。成就页「补齐/修复时间」、动态相册页「修复空白页」、邮件页「修复发信游标」也可随时手动触发。这些只修坏数据，不增加收藏/道具/货币。</li>' +
-    '<li><b>两个导出按钮（格式不互通）</b>：顶部「导出v14」把官服/单机版明文导出为单机版 v14 存档（含日版道具）；「导出4.0」导出为离线版 4.0 格式（saveVersion:1 扁平结构）。<b>两种格式不互通</b>：打开 4.0 存档时会自动转成可编辑格式，但只能「导出4.0」，不能用「导出v14」。导出只换格式，不在这里改数值。<b>导出4.0 会自动清空背包与桌面</b>：原存档自带的道具/食物若摆在桌上会导致 4.0 游戏导入后崩溃，清空后可正常进游戏；其余数据（家具、相册、藏品等）不受影响。</li></ol>' +
+    '<li><b>两个导出按钮（格式不互通）</b>：顶部「导出v14」把官服/单机版明文导出为单机版 v14 存档（含日版道具）；「导出4.0」导出为离线版 4.0 格式（saveVersion:1 扁平结构）。<b>两种格式不互通</b>：打开 4.0 存档时会自动转成可编辑格式，但只能「导出4.0」，不能用「导出v14」。导出只换格式，不在这里改数值。<b>导出4.0 会把背包与桌面的道具自动转入仓库再清空桌面背包</b>：原存档自带的道具/食物若摆在桌上会导致 4.0 游戏导入后崩溃，转入仓库后可正常进游戏且道具不丢失；其余数据（家具、相册、藏品等）不受影响。</li></ol>' +
     '<p>用法：① 点顶部「打开存档」选择游戏导出的存档 → ② 点左侧分类查看 / 顶部「合并存档」合并另一份 → ③ 改完点顶部「导出v14」或「导出4.0」 → ④ 在游戏「帮助 → 导入存档」里选导出的文件。</p>' +
     '<p>除上述操作外，其余字段均不可编辑，避免误改导致存档异常。所有操作都在本机浏览器完成，文件不会上传到任何服务器。</p></div></div>' +
     '<p class="page-desc">三叶草是主货币，船票用于抽奖。数值上限 999,999,999（再大会超出游戏的安全整数运算区间）。</p>' +
@@ -8180,9 +8180,27 @@ function doExport(kind){
     if (kind === 'v40') {
       // 4.0 来源用原始快照为底保真；官服/v14 来源做正向转换
       const out = (SRC_FMT === 'v4' && V4_RAW) ? toV4Smart(S, V4_RAW) : toV4(S);
-      // v3.19：导出 4.0 时清空背包与桌面。官服存档自带的道具/食物若摆在桌上，
-      // 4.0 游戏导入后会直接崩溃；背包一并清空，避免残留道具触发同类问题。
-      if (out && out.items) { out.items.bag = []; out.items.desk = []; }
+      // v3.20：导出 4.0 时，桌面与背包里的道具/食物先全部转入仓库 house，再清空桌面背包。
+      // 原因：自带的道具摆在桌上会让 4.0 游戏导入后崩溃；直接丢弃又会丢道具。
+      // 转仓库既能避免崩溃，又保证道具不丢失（重复 id 累加 count）。
+      if (out && out.items) {
+        const it = out.items;
+        const house = Array.isArray(it.house) ? it.house : [];
+        const moved = [].concat(
+          Array.isArray(it.bag)  ? it.bag  : [],
+          Array.isArray(it.desk) ? it.desk : []
+        );
+        moved.forEach(id => {
+          const n = Number(id);
+          if (!isFinite(n) || n <= 0) return; // -1 / 空槽位跳过
+          const hit = house.find(r => r && Number(r.item_id) === n);
+          if (hit) hit.count = (Number(hit.count) || 0) + 1;
+          else house.push({ item_id: n, count: 1 });
+        });
+        it.house = house;
+        it.bag = [];
+        it.desk = [];
+      }
       text = JSON.stringify(out, null, 2);
       label = '离线版 4.0'; suffix = '_4.0';
     } else {
@@ -8202,8 +8220,8 @@ function doExport(kind){
   const base = (FNAME || '存档').replace(/(_v14|_4\.0|改_[\dT:-]+)*\.json$/i, '').replace(/\.json$/i, '');
   const name = base + suffix + '_' + ts() + '.json';
   download(text, name);
-  if (kind === 'v40') toast('已按 4.0 规则清空背包与桌面，避免导入游戏后崩溃');
-  setStatus('已导出 ' + label + '：' + name + '（' + (text.length / 1024).toFixed(1) + ' KB）' + (kind === 'v40' ? '（背包/桌面已清空）' : ''), 'ok');
+  if (kind === 'v40') toast('背包/桌面道具已转入仓库，避免 4.0 导入崩溃且不丢道具');
+  setStatus('已导出 ' + label + '：' + name + '（' + (text.length / 1024).toFixed(1) + ' KB）' + (kind === 'v40' ? '（背包/桌面道具已转入仓库）' : ''), 'ok');
   clearDraft(); refreshDraftBtn();
   toast('已导出 ' + label + '：' + name);
 }
